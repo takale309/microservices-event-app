@@ -1,0 +1,25 @@
+# Node
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# .NET
+bin/
+obj/
+
+# VS / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# OS
+.DS_Store
+
+# Env / secrets
+.env
+.env.*
+appsettings.Development.json

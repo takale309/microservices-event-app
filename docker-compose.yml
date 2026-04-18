@@ -1,0 +1,45 @@
+version: '3.9'
+services:
+  accountservice:
+    build:
+      context: ./backend/AccountService
+    ports:
+      - "5001:8080"
+
+  eventservice:
+    build:
+      context: ./backend/EventService
+    environment:
+      - Services__EmailService=http://emailservice:8080
+    ports:
+      - "5002:8080"
+    depends_on:
+      - emailservice
+
+  paymentservice:
+    build:
+      context: ./backend/PaymentService
+    environment:
+      - Services__AccountService=http://accountservice:8080
+      - Services__EmailService=http://emailservice:8080
+    ports:
+      - "5003:8080"
+    depends_on:
+      - accountservice
+      - emailservice
+
+  emailservice:
+    build:
+      context: ./backend/EmailService
+    ports:
+      - "5004:8080"
+
+  angularui:
+    build:
+      context: ./frontend/angular-micro-ui
+    ports:
+      - "4200:80"
+    depends_on:
+      - accountservice
+      - eventservice
+      - paymentservice

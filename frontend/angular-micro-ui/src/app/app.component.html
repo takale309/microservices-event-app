@@ -1,0 +1,208 @@
+<div class="header">
+  <h1>Angular + .NET Microservices Demo</h1>
+  <div class="small">AccountService · EventService · PaymentService · EmailService</div>
+</div>
+
+<div class="container grid">
+  <div class="card">
+    <strong>Trạng thái:</strong> {{ message }}
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h2>Tạo Account</h2>
+      <div class="grid">
+        <div>
+          <label>Họ tên</label>
+          <input [formControl]="$any(accountForm.controls.fullName)" />
+        </div>
+        <div>
+          <label>Email</label>
+          <input [formControl]="$any(accountForm.controls.email)" />
+        </div>
+        <div>
+          <label>Số điện thoại</label>
+          <input [formControl]="$any(accountForm.controls.phone)" />
+        </div>
+        <button (click)="createAccount()">Tạo account</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tạo Event</h2>
+      <div class="grid">
+        <div>
+          <label>Tên event</label>
+          <input [formControl]="$any(eventForm.controls.name)" />
+        </div>
+        <div>
+          <label>Mô tả</label>
+          <textarea [formControl]="$any(eventForm.controls.description)"></textarea>
+        </div>
+        <div>
+          <label>Ngày event</label>
+          <input type="datetime-local" [formControl]="$any(eventForm.controls.eventDate)" />
+        </div>
+        <div>
+          <label>Phí tham gia</label>
+          <input type="number" [formControl]="$any(eventForm.controls.fee)" />
+        </div>
+        <button (click)="createEvent()">Tạo event</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h2>Đăng ký Event</h2>
+      <div class="grid">
+        <div>
+          <label>Chọn account</label>
+          <select [formControl]="$any(registerForm.controls.accountId)">
+            <option value="">-- Chọn account --</option>
+            @for (account of accounts; track account.id) {
+              <option [value]="account.id">{{ account.fullName }} - {{ account.email }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label>Chọn event</label>
+          <select [formControl]="$any(registerForm.controls.eventId)">
+            <option value="">-- Chọn event --</option>
+            @for (event of events; track event.id) {
+              <option [value]="event.id">{{ event.name }}</option>
+            }
+          </select>
+        </div>
+        <button (click)="registerEvent()">Đăng ký event</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gia hạn Account</h2>
+      <div class="grid">
+        <div>
+          <label>Chọn account</label>
+          <select [formControl]="$any(renewForm.controls.accountId)">
+            <option value="">-- Chọn account --</option>
+            @for (account of accounts; track account.id) {
+              <option [value]="account.id">{{ account.fullName }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label>Số tháng</label>
+          <input type="number" [formControl]="$any(renewForm.controls.months)" />
+        </div>
+        <div>
+          <label>Số tiền</label>
+          <input type="number" [formControl]="$any(renewForm.controls.amount)" />
+        </div>
+        <button (click)="renewAccount()">Thanh toán gia hạn</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Thanh toán tham gia Event</h2>
+    <div class="grid grid-2">
+      <div>
+        <label>Chọn account</label>
+        <select [formControl]="$any(payEventForm.controls.accountId)">
+          <option value="">-- Chọn account --</option>
+          @for (account of accounts; track account.id) {
+            <option [value]="account.id">{{ account.fullName }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label>Chọn event</label>
+        <select [formControl]="$any(payEventForm.controls.eventId)">
+          <option value="">-- Chọn event --</option>
+          @for (event of events; track event.id) {
+            <option [value]="event.id">{{ event.name }} - {{ event.fee | number }} VND</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 12px;">
+      <button (click)="payEvent()">Thanh toán event</button>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h2>Danh sách Account</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Họ tên</th><th>Email</th><th>Hết hạn</th></tr>
+        </thead>
+        <tbody>
+          @for (account of accounts; track account.id) {
+            <tr>
+              <td>{{ account.fullName }}</td>
+              <td>{{ account.email }}</td>
+              <td>{{ account.expiredAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Danh sách Event</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Tên</th><th>Ngày</th><th>Phí</th></tr>
+        </thead>
+        <tbody>
+          @for (event of events; track event.id) {
+            <tr>
+              <td>{{ event.name }}</td>
+              <td>{{ event.eventDate | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ event.fee | number }} VND</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h2>Lịch sử đăng ký event</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Account</th><th>Event</th><th>Thời gian</th></tr>
+        </thead>
+        <tbody>
+          @for (item of registrations; track item.id) {
+            <tr>
+              <td>{{ item.fullName }}</td>
+              <td>{{ item.eventName }}</td>
+              <td>{{ item.registeredAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Lịch sử payment</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Loại</th><th>Account</th><th>Số tiền</th></tr>
+        </thead>
+        <tbody>
+          @for (item of payments; track item.id) {
+            <tr>
+              <td><span class="badge">{{ item.paymentType }}</span></td>
+              <td>{{ item.fullName }}</td>
+              <td>{{ item.amount | number }} VND</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
